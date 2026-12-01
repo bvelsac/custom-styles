@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vintage 80s Dot Matrix Display</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #2a2a2a 0%, #1a1a1a 100%);
+            font-family: 'Courier New', monospace;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #d4c5a9;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* Scanline effect */
+        .container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0.03) 0px,
+                rgba(0,0,0,0.03) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            border-radius: 10px;
+            z-index: 10;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a4a4a;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 15px;
+            padding: 20px 0;
+        }
+
+        .number-display {
+            background: #1a1a1a;
+            padding: 12px;
+            border-radius: 4px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70px;
+        }
+
+        /* Dot matrix container */
+        .dot-matrix {
+            display: flex;
+            gap: 3px;
+        }
+
+        /* Spacer tussen cijfers (1 pixel breed) */
+        .digit-spacer {
+            width: 1px;
+            height: auto;
+        }
+
+        /* Elk cijfer is een 5x5 grid */
+        .digit {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 2px;
+        }
+
+        /* Individuele pixel/dot */
+        .dot {
+            width: 5px;
+            height: 7px;
+            background: rgba(50, 30, 0, 0.3);
+            border-radius: 1px;
+        }
+
+        /* Actieve pixel - amber/oranje CRT kleur */
+        .dot.on {
+            background: #FF9500;
+            box-shadow:
+                0 0 4px rgba(255, 149, 0, 0.8),
+                0 0 8px rgba(255, 149, 0, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .numbers-grid {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+                gap: 12px;
+            }
+
+            .dot {
+                width: 4px;
+                height: 6px;
+            }
+
+            h1 {
+                font-size: 18px;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #6a6a6a;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕹️ Vintage 80s Dot Matrix Display 🕹️</h1>
+        <div class="numbers-grid" id="numbersGrid"></div>
+        <div class="footer">
+            Retro 5×5 Dot Matrix Display • 1-100
+        </div>
+    </div>
+
+    <script>
+        // 5x5 dot matrix patronen voor cijfers 0-9
+        const dotPatterns = {
+            '0': [
+                1,1,1,1,1,
+                1,0,0,0,1,
+                1,0,0,0,1,
+                1,0,0,0,1,
+                1,1,1,1,1
+            ],
+            '1': [
+                0,0,1,0,0,
+                0,1,1,0,0,
+                0,0,1,0,0,
+                0,0,1,0,0,
+                0,1,1,1,0
+            ],
+            '2': [
+                1,1,1,1,1,
+                0,0,0,0,1,
+                1,1,1,1,1,
+                1,0,0,0,0,
+                1,1,1,1,1
+            ],
+            '3': [
+                1,1,1,1,1,
+                0,0,0,0,1,
+                1,1,1,1,1,
+                0,0,0,0,1,
+                1,1,1,1,1
+            ],
+            '4': [
+                1,0,0,0,1,
+                1,0,0,0,1,
+                1,1,1,1,1,
+                0,0,0,0,1,
+                0,0,0,0,1
+            ],
+            '5': [
+                1,1,1,1,1,
+                1,0,0,0,0,
+                1,1,1,1,1,
+                0,0,0,0,1,
+                1,1,1,1,1
+            ],
+            '6': [
+                1,1,1,1,1,
+                1,0,0,0,0,
+                1,1,1,1,1,
+                1,0,0,0,1,
+                1,1,1,1,1
+            ],
+            '7': [
+                1,1,1,1,1,
+                0,0,0,0,1,
+                0,0,0,1,0,
+                0,0,1,0,0,
+                0,1,0,0,0
+            ],
+            '8': [
+                1,1,1,1,1,
+                1,0,0,0,1,
+                1,1,1,1,1,
+                1,0,0,0,1,
+                1,1,1,1,1
+            ],
+            '9': [
+                1,1,1,1,1,
+                1,0,0,0,1,
+                1,1,1,1,1,
+                0,0,0,0,1,
+                1,1,1,1,1
+            ]
+        };
+
+        // Maak een dot matrix digit
+        function createDigit(num) {
+            const digit = document.createElement('div');
+            digit.className = 'digit';
+
+            const pattern = dotPatterns[num.toString()];
+
+            for (let i = 0; i < 25; i++) {
+                const dot = document.createElement('div');
+                dot.className = pattern[i] === 1 ? 'dot on' : 'dot';
+                digit.appendChild(dot);
+            }
+
+            return digit;
+        }
+
+        // Maak een nummer display
+        function createNumber(num) {
+            const display = document.createElement('div');
+            display.className = 'number-display';
+
+            const matrix = document.createElement('div');
+            matrix.className = 'dot-matrix';
+
+            const numStr = num.toString();
+            for (let i = 0; i < numStr.length; i++) {
+                matrix.appendChild(createDigit(numStr[i]));
+
+                // Voeg spacer toe tussen cijfers (niet na laatste cijfer)
+                if (i < numStr.length - 1) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'digit-spacer';
+                    matrix.appendChild(spacer);
+                }
+            }
+
+            display.appendChild(matrix);
+            return display;
+        }
+
+        // Genereer alle nummers van 1 tot 100
+        const grid = document.getElementById('numbersGrid');
+        for (let i = 1; i <= 100; i++) {
+            grid.appendChild(createNumber(i));
+        }
+    </script>
+</body>
+</html>

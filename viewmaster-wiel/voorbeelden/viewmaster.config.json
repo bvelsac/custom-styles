@@ -1,0 +1,25 @@
+{
+  "defaults": {
+    "wrap": false
+  },
+  "lists": {
+    "spreker": {
+      "src": "sprekers.json",
+      "valueTarget": "#spreker-id"
+    },
+    "taal": {
+      "items": [
+        { "label": "Nederlands", "value": "nl" },
+        { "label": "Frans", "value": "fr" },
+        { "label": "Duits", "value": "de" },
+        { "label": "Engels", "value": "en" }
+      ],
+      "wrap": true
+    },
+    "minuut": {
+      "range": [0, 59, 1],
+      "wrap": true,
+      "radius": 150
+    }
+  }
+}

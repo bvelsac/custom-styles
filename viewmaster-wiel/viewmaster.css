@@ -1,0 +1,194 @@
+/*!
+ * viewmaster.css 1.0.0 — stijl voor viewmaster.js
+ * Alle kleuren zijn --vm-*-variabelen; overschrijf ze op :root of op een container.
+ * Donkere modus: <html data-theme="dark">, of <html data-theme="auto"> om de systeeminstelling te volgen.
+ */
+
+:root {
+  --vm-z: 1000;
+  --vm-disc-bg: #FFFFFF;
+  --vm-edge: #AFA9EC;
+  --vm-active-bg: #FCEBEB;
+  --vm-active-ink: #791F1F;
+  --vm-active-border: #F09595;
+  --vm-item-bg: #FAEEDA;
+  --vm-item-ink: #633806;
+  --vm-far-ink: #888780;
+  --vm-typed-border: #1F1E1D;
+  --vm-arrow: #1F1E1D;
+  --vm-none-bg: #FBEAF0;
+  --vm-none-ink: #72243E;
+  --vm-c1: #EEEDFE;
+  --vm-c2: #E1F5EE;
+  --vm-c3: #FAECE7;
+  --vm-c4: #FAC775;
+  --vm-c5: #FBEAF0;
+}
+
+:root[data-theme="dark"] {
+  --vm-disc-bg: #2C2C2A;
+  --vm-edge: #534AB7;
+  --vm-active-bg: #791F1F;
+  --vm-active-ink: #F7C1C1;
+  --vm-active-border: #A32D2D;
+  --vm-item-bg: #633806;
+  --vm-item-ink: #FAC775;
+  --vm-far-ink: #888780;
+  --vm-typed-border: #F1EFE8;
+  --vm-arrow: #F1EFE8;
+  --vm-none-bg: #72243E;
+  --vm-none-ink: #F4C0D1;
+  --vm-c1: #3C3489;
+  --vm-c2: #085041;
+  --vm-c3: #712B13;
+  --vm-c4: #854F0B;
+  --vm-c5: #72243E;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --vm-disc-bg: #2C2C2A;
+    --vm-edge: #534AB7;
+    --vm-active-bg: #791F1F;
+    --vm-active-ink: #F7C1C1;
+    --vm-active-border: #A32D2D;
+    --vm-item-bg: #633806;
+    --vm-item-ink: #FAC775;
+    --vm-far-ink: #888780;
+    --vm-typed-border: #F1EFE8;
+    --vm-arrow: #F1EFE8;
+    --vm-none-bg: #72243E;
+    --vm-none-ink: #F4C0D1;
+    --vm-c1: #3C3489;
+    --vm-c2: #085041;
+    --vm-c3: #712B13;
+    --vm-c4: #854F0B;
+    --vm-c5: #72243E;
+  }
+}
+
+/* Het invoerveld terwijl het wiel open is. De tekst van het veld zelf wordt
+   onzichtbaar; wat je ziet is de actieve waarde op het wiel erboven. */
+input.viewmaster.vm-open,
+input.vm-ready.vm-open {
+  background-color: var(--vm-active-bg) !important;
+  border-color: var(--vm-active-border) !important;
+  color: transparent !important;
+  caret-color: transparent !important;
+}
+
+/* Overlay: hangt aan <body>, gepositioneerd op het begin van de tekst in het veld */
+.vm-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: var(--vm-z);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .12s ease, visibility 0s linear .12s;
+}
+.vm-overlay.vm-show {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .12s ease;
+}
+.vm-overlay * { box-sizing: border-box; }
+
+/* Halve schijf: de rechterhelft wordt weggeknipt, de snijlijn is de as */
+.vm-clip {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  border-right: 2px solid var(--vm-edge);
+}
+.vm-disc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: var(--vm-disc-bg);
+  border: 2px solid var(--vm-edge);
+  overflow: hidden;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+.vm-disc svg { display: block; }
+.vm-overlay.vm-dragging .vm-disc,
+.vm-overlay.vm-dragging .vm-slot { cursor: grabbing; }
+
+/* Aanwijsdriehoekje op 21 uur */
+.vm-arrow {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translateY(-50%);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--vm-arrow);
+}
+
+/* Waarden op het wiel */
+.vm-slot {
+  position: absolute;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  line-height: 1.3;
+  padding: 2px 7px;
+  border-radius: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  background: var(--vm-item-bg);
+  color: var(--vm-item-ink);
+}
+.vm-slot.vm-far {
+  background: transparent;
+  color: var(--vm-far-ink);
+}
+.vm-slot.vm-act {
+  background: var(--vm-active-bg);
+  color: var(--vm-active-ink);
+  padding-left: 5px;
+  padding-right: 8px;
+  cursor: default;
+}
+.vm-sel { font-weight: 500; }
+.vm-typed {
+  font-weight: 500;
+  border: 1px solid var(--vm-typed-border);
+  border-radius: 4px;
+  padding: 0 3px;
+  margin-right: 1px;
+}
+
+/* "geen overeenkomst" / "laden…" */
+.vm-none {
+  position: absolute;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-style: italic;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  background: var(--vm-none-bg);
+  color: var(--vm-none-ink);
+}
+
+/* Voor schermlezers */
+.vm-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

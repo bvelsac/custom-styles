@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="nl" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewmaster-keuzewiel</title>
+<link rel="stylesheet" href="viewmaster.css">
+<style>
+  :root {
+    --page-bg: #F1EFE8; --card-bg: #F8F7F3; --field-bg: #FFFFFF;
+    --ink: #1F1E1D; --ink-2: #5F5E5A; --ink-3: #888780; --line: rgba(31,30,29,.28);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --page-bg: #1A1A19; --card-bg: #232322; --field-bg: #2C2C2A;
+      --ink: #F1EFE8; --ink-2: #B4B2A9; --ink-3: #888780; --line: rgba(241,239,232,.28);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2rem 16px; background: var(--page-bg); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; }
+  .card { position: relative; overflow: hidden; background: var(--card-bg); border: 2px solid var(--vm-edge);
+          border-radius: 12px; padding: 2rem 1.5rem; min-height: 560px;
+          display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; }
+  .deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .row { position: relative; display: grid; grid-template-columns: 118px minmax(0, 1fr); align-items: center; gap: 12px; }
+  .row label { font-size: 13px; color: var(--ink-2); }
+  .row small { grid-column: 2; margin-top: -8px; font-size: 12px; color: var(--ink-3); }
+  input.viewmaster { width: 100%; height: 36px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--ink);
+                     background: var(--field-bg); border: 1px solid var(--line); border-radius: 8px; outline: none; }
+  input.viewmaster::placeholder { color: var(--ink-3); }
+  .hint, .log { position: relative; margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+  .log { min-height: 1.6em; color: var(--ink-2); }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; gap: 4px; } .row small { grid-column: 1; margin-top: 0; } }
+</style>
+
+<!-- Configuratie: benoemde lijsten, op te roepen met data-vm="naam" -->
+<script type="application/json" id="viewmaster-config">
+{
+  "defaults": { "wrap": false },
+  "lists": {
+    "spreker": [
+      "Aerts, Marleen", "Bastin, Julien", "Beeckmans, Tom", "Claes, Sofie", "Coppens, Rik",
+      "Dachy, Hélène", "De Backer, Wim", "De Groote, Els", "Delhaye, Marc", "Dockx, Pieter",
+      "Everaert, Lieve", "Fontaine, Céline", "Geeraerts, Jan", "Goossens, Ann", "Hermans, Bart",
+      "Jacobs, Ilse", "Keuleneer, Dirk", "Lambrechts, Nele", "Lemaire, Bruno", "Maes, Katrien",
+      "Mertens, Stijn", "Noël, Sophie", "Ophalvens, Peter", "Peeters, Hilde", "Renard, Xavier",
+      "Segers, Joris", "Thys, Griet", "Vandenberghe, Luc", "Verstraeten, Ann", "Willems, Kris",
+      "Wouters, Dries", "Zeghers, Naima"
+    ]
+  }
+}
+</script>
+<script src="viewmaster.js" defer></script>
+</head>
+<body>
+<main>
+  <form class="card" onsubmit="return false">
+    <svg class="deco" viewBox="0 0 680 560" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points="18,26 30,14 42,26 54,14 66,26 78,14" style="fill:none;stroke:var(--vm-c3);stroke-width:4"/>
+      <circle cx="640" cy="34" r="9" style="fill:var(--vm-c2)"/><circle cx="614" cy="34" r="4" style="fill:var(--vm-c4)"/>
+      <polygon points="648,520 664,548 632,548" style="fill:var(--vm-c5)"/>
+      <rect x="20" y="512" width="16" height="16" style="fill:var(--vm-c1)" transform="rotate(18 28 520)"/>
+      <rect x="48" y="518" width="10" height="10" style="fill:var(--vm-c4)"/>
+      <circle cx="86" cy="524" r="5" style="fill:var(--vm-c2)"/>
+      <polyline points="596,486 612,470 628,486" style="fill:none;stroke:var(--vm-c1);stroke-width:4"/>
+    </svg>
+
+    <!-- 1. Benoemde lijst uit de configuratie -->
+    <div class="row">
+      <label for="f-spreker">Spreker</label>
+      <input class="viewmaster" id="f-spreker" name="spreker" data-vm="spreker" placeholder="lijst uit configuratie">
+    </div>
+
+    <!-- 2. Waarden rechtstreeks in een attribuut -->
+    <div class="row">
+      <label for="f-type">Type interventie</label>
+      <input class="viewmaster" id="f-type" name="type"
+             data-vm-items="Vraag|Antwoord|Repliek|Interruptie|Toelichting|Stemverklaring|Ordemotie"
+             placeholder="waarden in data-vm-items">
+    </div>
+
+    <!-- 3. Getallenreeks, doordraaiend -->
+    <div class="row">
+      <label for="f-index">Index 0 – 50</label>
+      <input class="viewmaster" id="f-index" name="index" data-vm-range="0 50 0.125" data-vm-wrap
+             placeholder="data-vm-range, doordraaiend">
+    </div>
+
+    <!-- 4. Native datalist, met aparte opgeslagen waarde -->
+    <div class="row">
+      <label for="f-taal">Taal</label>
+      <input class="viewmaster" id="f-taal" list="talen" data-vm-wrap data-vm-value-target="#taal-code"
+             placeholder="datalist, code in verborgen veld">
+      <small>opgeslagen code: <span id="taal-code-toon">–</span></small>
+    </div>
+    <datalist id="talen">
+      <option value="nl">Nederlands</option>
+      <option value="fr">Frans</option>
+      <option value="de">Duits</option>
+      <option value="en">Engels</option>
+    </datalist>
+    <input type="hidden" id="taal-code" name="taal">
+
+    <p class="hint">Klikken, tikken, pijltjes of scrollen (in het veld) opent het wiel &middot; slepen draait &middot;
+      Enter kiest &middot; Esc herstelt &middot; Backspace in een leeg veld wist</p>
+    <p class="log" id="log" aria-live="polite"></p>
+  </form>
+</main>
+<script>
+  document.addEventListener('viewmaster:select', function (e) {
+    var label = e.target.closest('.row').querySelector('label').textContent;
+    var d = e.detail;
+    document.getElementById('log').textContent =
+      label + ' → ' + (d.label || '(leeg)') + (d.value && d.value !== d.label ? ' (' + d.value + ')' : '');
+    if (e.target.id === 'f-taal') document.getElementById('taal-code-toon').textContent = d.value || '–';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewmaster — externe configuratie</title>
+<link rel="stylesheet" href="../viewmaster.css">
+<!-- De configuratie komt uit een apart bestand; lijsten met "src" worden opgehaald.
+     Werkt alleen via een webserver (http://), niet als je het bestand rechtstreeks opent. -->
+<script src="../viewmaster.js" data-config="viewmaster.config.json" defer></script>
+<style>
+  body { margin: 0; padding: 2rem 16px; background: #F1EFE8; color: #1F1E1D;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  form { max-width: 560px; margin: 0 auto; padding: 2rem 1.5rem; background: #F8F7F3;
+         border: 2px solid var(--vm-edge); border-radius: 12px; display: grid; gap: 1rem; }
+  .row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 60px; gap: 12px; align-items: center; }
+  label { font-size: 13px; color: #5F5E5A; }
+  output { font-size: 12px; color: #888780; font-family: ui-monospace, monospace; }
+  input.viewmaster { width: 100%; height: 36px; padding: 0 12px; font: inherit; font-size: 14px;
+                     background: #FFF; border: 1px solid rgba(31,30,29,.28); border-radius: 8px; outline: none; }
+  button { justify-self: start; font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px;
+           border: 1px solid rgba(31,30,29,.28); background: #FFF; cursor: pointer; }
+</style>
+</head>
+<body>
+<form id="formulier" onsubmit="return false">
+  <div class="row">
+    <label for="f-spreker">Spreker</label>
+    <input class="viewmaster" id="f-spreker" data-vm="spreker">
+    <output id="spreker-id-toon"></output>
+  </div>
+  <input type="hidden" id="spreker-id" name="spreker_id" value="P022">
+
+  <div class="row">
+    <label for="f-taal">Taal</label>
+    <input class="viewmaster" id="f-taal" data-vm="taal" data-vm-value-target="#taal-code" value="Frans">
+    <output id="taal-code-toon"></output>
+  </div>
+  <input type="hidden" id="taal-code" name="taal">
+
+  <div class="row">
+    <label for="f-minuut">Minuut</label>
+    <input class="viewmaster" id="f-minuut" data-vm="minuut">
+    <output></output>
+  </div>
+
+  <button type="button" id="extra">Spreker-veld toevoegen</button>
+</form>
+<script>
+  function toon() {
+    document.getElementById('spreker-id-toon').textContent = document.getElementById('spreker-id').value;
+    document.getElementById('taal-code-toon').textContent = document.getElementById('taal-code').value;
+  }
+  document.addEventListener('viewmaster:select', toon);
+  window.addEventListener('load', function () { Viewmaster.ready.then(function () { setTimeout(toon, 300); }); });
+
+  /* Velden die later in de pagina komen, worden automatisch opgepikt */
+  document.getElementById('extra').addEventListener('click', function () {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<label>Extra spreker</label><input class="viewmaster" data-vm="spreker" data-vm-value-target=""><output></output>';
+    this.before(row);
+  });
+</script>
+</body>
+</html>
